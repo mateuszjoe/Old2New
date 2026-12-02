@@ -69,8 +69,8 @@ check(
   "Hero zmienia kadry samym crossfade bez ruchu kamery",
 );
 check(
-  galleryButtons.length === 5 && galleryButtons.every((match, index) => Number(match[1]) === index),
-  "Galeria ma piec kolejnych, dostepnych kadrow",
+  galleryButtons.length === 18 && galleryButtons.every((match, index) => Number(match[1]) === index),
+  "Galeria ma osiemnascie kolejnych, dostepnych kadrow",
 );
 check(
   /<dialog\b[^>]*\bid=["']gallery-lightbox["']/.test(html) &&

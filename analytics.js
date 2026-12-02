@@ -176,6 +176,7 @@
       const host = url.hostname.replace(/^www\./, "");
       if (["wa.me", "api.whatsapp.com"].includes(host)) return "whatsapp";
       if (host === "instagram.com") return "instagram";
+      if (host === "tiktok.com") return "tiktok";
       if (["facebook.com", "m.facebook.com", "fb.me"].includes(host)) return "facebook";
       if ((host === "google.com" && url.pathname.startsWith("/maps"))
         || host === "maps.google.com" || host === "maps.app.goo.gl") return "maps";

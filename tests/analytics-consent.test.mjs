@@ -13,6 +13,8 @@ const fixture = `<!doctype html><html><head><title>OLD2NEW test</title>
 <script src="/analytics.js" data-measurement-id="G-TEST123" defer></script></head><body>
 <section id="przed-zima"><a id="whatsapp" href="https://wa.me/48700000000?text=private-message">WhatsApp</a></section>
 <section id="kontakt"><a id="phone" href="tel:+48700000000">Phone</a><a id="instagram" href="https://www.instagram.com/test/">Instagram</a>
+<a id="tiktok" href="https://www.tiktok.com/@old2newokuniew">TikTok</a>
+<a id="fake-tiktok" href="https://tiktok.com.attacker.example/@old2newokuniew">Not TikTok</a>
 <a id="fake-social" href="https://instagram.com.attacker.example/">Not Instagram</a><a id="ordinary" href="https://example.com/">Other</a></section>
 <footer><button data-analytics-settings>Settings</button></footer></body></html>`;
 
@@ -96,8 +98,14 @@ test("Acceptance sends a single page view and bounded contact data without stopp
     // Prevent actual navigation only in this test harness, after the application listener runs.
     await s.page.evaluate(() => document.addEventListener("click", (event) => event.preventDefault()));
     await s.page.locator("#fake-social").click();
+    await s.page.locator("#fake-tiktok").click();
     await s.page.locator("#ordinary").click();
     assert.equal((await s.calls()).filter((call) => call[1] === "contact_click").length, 1);
+    await s.page.locator("#tiktok").click();
+    const tiktokContacts = (await s.calls()).filter((call) => call[1] === "contact_click");
+    assert.equal(tiktokContacts.length, 2);
+    assert.deepEqual(tiktokContacts[1][2], { contact_method: "tiktok", contact_placement: "contact", send_to: "G-TEST123", transport_type: "beacon" });
+    assert.equal(JSON.stringify(tiktokContacts).includes("old2newokuniew"), false);
   } finally { await s.context.close(); }
 });
 

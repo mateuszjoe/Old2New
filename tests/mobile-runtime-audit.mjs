@@ -445,8 +445,8 @@ if (browserErrors.length) failures.push(`Błędy przeglądarki: ${browserErrors.
 
 for (const report of reports) {
   if (!report.gallery.opened.open || !report.gallery.opened.modal || !report.gallery.opened.focusOnClose) failures.push(`${report.viewport}: lightbox nie otwiera sie jako modal z prawidlowym focusem`);
-  if (report.gallery.opened.counter !== "03 / 05" || !report.gallery.opened.imageSource) failures.push(`${report.viewport}: lightbox nie wczytuje wybranego kadru`);
-  if (report.gallery.afterRight !== "04 / 05" || report.gallery.afterHome !== "01 / 05" || report.gallery.afterEnd !== "05 / 05" || report.gallery.afterSwipe !== "01 / 05") failures.push(`${report.viewport}: nawigacja galerii nie dziala`);
+  if (report.gallery.opened.counter !== "03 / 18" || !report.gallery.opened.imageSource) failures.push(`${report.viewport}: lightbox nie wczytuje wybranego kadru`);
+  if (report.gallery.afterRight !== "04 / 18" || report.gallery.afterHome !== "01 / 18" || report.gallery.afterEnd !== "18 / 18" || report.gallery.afterSwipe !== "01 / 18") failures.push(`${report.viewport}: nawigacja galerii nie dziala`);
   if (!report.gallery.closed || !report.gallery.focusReturned) failures.push(`${report.viewport}: lightbox nie zamyka sie z powrotem do miniatury`);
   if (!report.gallery.opened.fits) failures.push(`${report.viewport}: lightbox wykracza poza viewport`);
   if (report.gallery.opened.controls.some(({ width, height }) => width < 44 || height < 44)) failures.push(`${report.viewport}: kontrolka lightboxa mniejsza niz 44 px`);
