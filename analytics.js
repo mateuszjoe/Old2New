@@ -55,8 +55,37 @@
     catch { return ""; }
   }
 
+  function campaignParameters() {
+    // Only the site's published campaign links are accepted; never send free-form
+    // URL values (which may contain names, phone numbers or message contents).
+    const params = new URLSearchParams(location.search);
+    if (![...params.keys()].some((key) => key.toLowerCase().startsWith("utm_"))) return {};
+    const allowed = [
+      ["google", "organic", "business_profile"],
+      ["instagram", "social", "profile"],
+      ["tiktok", "social", "profile"],
+      ["facebook", "social", "local"],
+      ["google", "cpc", "local_search"],
+    ];
+    const keys = ["utm_source", "utm_medium", "utm_campaign"];
+    const campaign = allowed.find((values) => keys.every((key, index) =>
+      params.getAll(key).length === 1 && params.get(key) === values[index]));
+    // Blank overrides also prevent Google from falling back to unapproved UTM
+    // values. With no UTM at all we omit overrides, preserving session attribution
+    // on normal internal navigation and automatic organic/referral detection.
+    return {
+      campaign_source: campaign?.[0] || "",
+      campaign_medium: campaign?.[1] || "",
+      campaign_name: campaign?.[2] || "",
+      campaign_id: "",
+      campaign_term: "",
+      campaign_content: "",
+    };
+  }
+
   function startAnalytics() {
     if (!configured || !hasConsent() || tagStarted) return;
+    const campaign = campaignParameters();
     tagStarted = true;
     window[disableKey] = false;
     window.dataLayer = window.dataLayer || [];
@@ -72,6 +101,7 @@
       cookie_update: false,
       page_location: location.origin + location.pathname,
       page_referrer: safeReferrer(),
+      ...campaign,
       transport_type: "beacon",
     });
     const script = document.createElement("script");
@@ -85,6 +115,7 @@
         page_location: location.origin + location.pathname,
         page_referrer: safeReferrer(),
         page_title: document.title,
+        ...campaign,
         send_to: measurementId,
       });
     }
@@ -122,7 +153,7 @@
     <div class="analytics-consent-copy">
       <h2 id="analytics-consent-title">Statystyki strony</h2>
       <p>Za Twoją zgodą Google Analytics zapisze cookies, żeby mierzyć wizyty i kliknięcia kontaktu. Możesz korzystać ze strony bez zgody i zmienić wybór w stopce.</p>
-      <a href="privacy.html">Prywatność i cookies</a>
+      <a href="/privacy.html">Prywatność i cookies</a>
       <p class="analytics-consent-status" aria-live="polite"></p>
     </div>
     <div class="analytics-consent-actions">
@@ -200,12 +231,18 @@
     const link = event.target.closest("a[href]");
     const method = link && contactMethod(link);
     if (!method) return;
-    window.gtag("event", "contact_click", {
+    const parameters = {
       contact_method: method,
       contact_placement: contactPlacement(link),
       send_to: measurementId,
       transport_type: "beacon",
-    });
+    };
+    // Keep the historical event stable. The narrower event records intent only,
+    // not a delivered message, completed call or booked service.
+    window.gtag("event", "contact_click", parameters);
+    if (["phone", "whatsapp"].includes(method)) {
+      window.gtag("event", "contact_intent_click", { ...parameters });
+    }
   });
 
   window.addEventListener("storage", (event) => {

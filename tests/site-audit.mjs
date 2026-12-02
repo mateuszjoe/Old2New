@@ -34,7 +34,7 @@ for (const match of matches(css, /url\(["']?([^"')]+)["']?\)/g)) {
   if (/^(?:https?:|data:|%23|#)/.test(value)) continue;
   localAssets.add(value.split(/[?#]/)[0]);
 }
-const missingAssets = [...localAssets].filter((asset) => !existsSync(resolve(root, asset)));
+const missingAssets = [...localAssets].filter((asset) => !existsSync(resolve(root, asset.replace(/^\/+/, ""), asset.endsWith("/") ? "index.html" : "")));
 check(missingAssets.length === 0, `Wszystkie lokalne assety istnieją (${missingAssets.join(", ") || "OK"})`);
 
 const blankLinks = matches(html, /<a\b[^>]*target=["']_blank["'][^>]*>/g).map((match) => match[0]);

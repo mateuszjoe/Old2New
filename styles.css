@@ -653,6 +653,11 @@ button { font: inherit; }
   text-transform: uppercase;
 }
 .service p { margin: 7px 0 0; color: rgba(222,216,204,.64); }
+.service-detail-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 10px; color: var(--paper); font-size: .9rem; text-underline-offset: 5px; }
+.service-detail-link:hover { color: var(--rust-light); }
+.contact-local { max-width: 720px; margin: 0 0 22px; }
+.contact-review { margin: 30px 0 0; font-size: .9rem; }
+.contact-review a { display: inline-block; padding-block: 8px; text-underline-offset: 4px; }
 .service-tag {
   justify-self: end;
   color: var(--paper-muted);
